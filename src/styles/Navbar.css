@@ -1,0 +1,64 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@100..900&display=swap');
+
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 6%;
+  background: #ffffff;
+  border-bottom: 1px solid #e4e9e5;
+}
+
+.navbar-logo {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  color: #262728;
+  font-size: 28px;
+  font-weight: 400;
+  font-family: "Noto Sans Kannada", sans-serif;
+  text-decoration: none;
+}
+
+.navbar-logo-image {
+  width: 44px;
+  height: 44px;
+}
+
+.admin-login-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #205c43;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  transition: background 0.2s ease;
+}
+
+.admin-login-btn:hover {
+  background: #153f2e;
+}
+
+@media (max-width: 600px) {
+  .navbar {
+    padding: 16px;
+  }
+
+  .navbar-logo {
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .navbar-logo-image {
+  width: 35px;
+  height: 35px;
+}
+
+  .admin-login-btn {
+    padding: 10px 14px;
+    font-size: 13px;
+  }
+}
