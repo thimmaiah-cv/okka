@@ -1,13 +1,18 @@
-import React from "react";
+import React, { useMemo } from "react";
 
 import {
   Network,
   Users,
+  Layers,
 } from "lucide-react";
 
 import FamilyTree from "../components/FamilyTree";
 
 import useMembers from "../hooks/useMembers";
+
+import {
+  calculateGenerations,
+} from "../utils/treeUtils";
 
 import "../styles/Home.css";
 
@@ -17,6 +22,11 @@ function Home() {
     loading,
     error,
   } = useMembers();
+
+  const generationCount = useMemo(
+    () => calculateGenerations(members).length,
+    [members]
+  );
 
   if (loading) {
     return (
@@ -48,11 +58,21 @@ function Home() {
         <span>
           <Users size={18} />
 
-          {members.length}
+          {members.length}{" "}
 
           {members.length === 1
-            ? " Member"
-            : " Members"}
+            ? "Member"
+            : "Members"}
+        </span>
+
+        <span>
+          <Layers size={18} />
+
+          {generationCount}{" "}
+
+          {generationCount === 1
+            ? "Generation"
+            : "Generations"}
         </span>
       </div>
 

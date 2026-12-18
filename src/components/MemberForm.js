@@ -1,10 +1,6 @@
 import React, { useState } from "react";
 
-import {
-  X,
-  Save,
-  UserPlus,
-} from "lucide-react";
+import { X, Save, UserPlus } from "lucide-react";
 
 import "../styles/MemberForm.css";
 
@@ -22,21 +18,42 @@ function MemberForm({
   onClose,
   onSave,
   title = "Add First Member",
+  relationship = "",
+  selectedMember = null,
+  members = [],
 }) {
-  const [formData, setFormData] = useState(
-    initialFormData
+  const genderMapping = {
+    father: "Male",
+    mother: "Female",
+    son: "Male",
+    daughter: "Female",
+    brother: "Male",
+    sister: "Female",
+  };
+
+  const fixedGender = genderMapping[relationship] || "";
+
+  const [formData, setFormData] = useState({
+    ...initialFormData,
+    gender: fixedGender,
+  });
+
+  const [otherParentId, setOtherParentId] = useState("");
+
+  const isChildRelationship =
+    relationship === "son" || relationship === "daughter";
+
+  const spouses = members.filter((member) =>
+    selectedMember?.spouseIds?.includes(member.id),
   );
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
-  const today = new Date()
-    .toISOString()
-    .split("T")[0];
+  const today = new Date().toISOString().split("T")[0];
 
   function handleChange(event) {
-    const { name, value, type, checked } =
-      event.target;
+    const { name, value, type, checked } = event.target;
 
     setFormData((previousData) => ({
       ...previousData,
@@ -65,9 +82,7 @@ function MemberForm({
       formData.dateOfDeath &&
       formData.dateOfDeath < formData.dateOfBirth
     ) {
-      setError(
-        "Date of death cannot be before date of birth."
-      );
+      setError("Date of death cannot be before date of birth.");
       return;
     }
 
@@ -82,7 +97,7 @@ function MemberForm({
     try {
       setSaving(true);
 
-      await onSave(formData);
+      await onSave(formData, otherParentId || null);
 
       onClose();
     } catch (error) {
@@ -91,7 +106,9 @@ function MemberForm({
       setError(
         error.code === "permission-denied"
           ? "You do not have permission to save members."
-          : "Unable to save member. Please try again."
+          : error.code
+            ? "Unable to save member. Please try again."
+            : error.message,
       );
     } finally {
       setSaving(false);
@@ -131,9 +148,7 @@ function MemberForm({
           )}
 
           <div className="member-field">
-            <label htmlFor="fullName">
-              Full Name *
-            </label>
+            <label htmlFor="fullName">Full Name *</label>
 
             <input
               id="fullName"
@@ -150,43 +165,26 @@ function MemberForm({
 
           <div className="member-row">
             <div className="member-field">
-              <label htmlFor="gender">
-                Gender *
-              </label>
+              <label htmlFor="gender">Gender *</label>
 
               <select
                 id="gender"
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
+                disabled={Boolean(fixedGender)}
                 required
               >
-                <option value="">
-                  Select gender
-                </option>
+                <option value="">Select gender</option>
 
-                <option value="Male">
-                  Male
-                </option>
+                <option value="Male">Male</option>
 
-                <option value="Female">
-                  Female
-                </option>
-
-                <option value="Other">
-                  Other
-                </option>
-
-                <option value="Unknown">
-                  Unknown
-                </option>
+                <option value="Female">Female</option>
               </select>
             </div>
 
             <div className="member-field">
-              <label htmlFor="dateOfBirth">
-                Date of Birth
-              </label>
+              <label htmlFor="dateOfBirth">Date of Birth</label>
 
               <input
                 id="dateOfBirth"
@@ -199,6 +197,26 @@ function MemberForm({
             </div>
           </div>
 
+          {isChildRelationship && spouses.length > 0 && (
+            <div className="member-field">
+              <label htmlFor="otherParent">Other Parent</label>
+
+              <select
+                id="otherParent"
+                value={otherParentId}
+                onChange={(event) => setOtherParentId(event.target.value)}
+              >
+                <option value="">Unknown / Not specified</option>
+
+                {spouses.map((spouse) => (
+                  <option key={spouse.id} value={spouse.id}>
+                    {spouse.fullName}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <div className="member-checkbox">
             <input
               id="isAlive"
@@ -208,16 +226,12 @@ function MemberForm({
               onChange={handleChange}
             />
 
-            <label htmlFor="isAlive">
-              Currently living
-            </label>
+            <label htmlFor="isAlive">Currently living</label>
           </div>
 
           {!formData.isAlive && (
             <div className="member-field">
-              <label htmlFor="dateOfDeath">
-                Date of Death
-              </label>
+              <label htmlFor="dateOfDeath">Date of Death</label>
 
               <input
                 id="dateOfDeath"
@@ -232,9 +246,7 @@ function MemberForm({
           )}
 
           <div className="member-field">
-            <label htmlFor="photoURL">
-              Profile Photo URL
-            </label>
+            <label htmlFor="photoURL">Profile Photo URL</label>
 
             <input
               id="photoURL"
@@ -247,9 +259,7 @@ function MemberForm({
           </div>
 
           <div className="member-field">
-            <label htmlFor="biography">
-              Biography
-            </label>
+            <label htmlFor="biography">Biography</label>
 
             <textarea
               id="biography"
@@ -272,11 +282,7 @@ function MemberForm({
               Cancel
             </button>
 
-            <button
-              type="submit"
-              className="member-save-btn"
-              disabled={saving}
-            >
+            <button type="submit" className="member-save-btn" disabled={saving}>
               <Save size={18} />
 
               {saving ? "Saving..." : "Save Member"}

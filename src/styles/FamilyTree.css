@@ -1,39 +1,136 @@
-.family-tree-canvas {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 40px;
-  width: 100%;
-  min-height: 500px;
-  padding: 50px;
-  background-color: #f4f7f2;
-  background-image: radial-gradient(
-    #d4dfd5 1px,
-    transparent 1px
-  );
-  background-size: 20px 20px;
-  border: 1px solid #dce5dc;
+.okka {
+  border: 1px solid #dbe5da;
   border-radius: 18px;
-  overflow: auto;
+  overflow: hidden;
+  background: #fff;
+  color: #224939;
+  font: 14px system-ui;
 }
-
-.tree-message {
+.okka * {
+  box-sizing: border-box;
+}
+.ok-tools,
+.okka button,
+.ok-person b {
   display: flex;
-  justify-content: center;
   align-items: center;
-  min-height: 350px;
-  color: #527a63;
-  font-size: 16px;
+  justify-content: center;
+  gap: 8px;
 }
-
+.ok-tools {
+  padding: 12px 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.ok-tools span:before {
+  content: "";
+  display: inline-block;
+  width: 20px;
+  height: 3px;
+  background: #618b76;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.ok-tools span + span:before {
+  background: #bf6750;
+}
+.ok-tools span + span {
+  margin-right: auto;
+}
+.okka button {
+  border: none;
+  background: #edf4ee;
+  color: inherit;
+  border-radius: 9px;
+  cursor: pointer;
+  font: inherit;
+  padding: 10px;
+}
+.okka button:hover {
+  background: #dceee2;
+}
+.ok-view {
+  display: flex;
+  overflow: auto;
+  height: clamp(420px, 70vh, 850px);
+  cursor: grab;
+  user-select: none;
+  background:
+    radial-gradient(#d5e0d5 1px, transparent 1px) 0 0/18px 18px,
+    #f5f8f2;
+}
+.ok-view:active {
+  cursor: grabbing;
+}
+.ok-card {
+  position: absolute;
+  background: white;
+  border: 1px solid #ceded1;
+  box-shadow: 0 4px 12px #20453412;
+  border-radius: 15px;
+}
+.okka .ok-person {
+  background: white;
+  width: 100%;
+  height: 96px;
+  text-align: left;
+  font-weight: 600;
+  border-radius: 15px;
+  justify-content: start;
+}
+.ok-person img,
+.ok-person b {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #e2efe3;
+  flex: none;
+  object-fit: cover;
+}
+.ok-person span {
+  overflow-wrap: anywhere;
+  max-height: 76px;
+  overflow: hidden;
+}
+.ok-person small {
+  display: block;
+  color: #60746a;
+  margin-top: 4px;
+  font-weight: 400;
+}
+.okka .ok-add {
+  width: 90%;
+  margin: auto;
+  padding: 7px;
+}
+.okka dialog {
+  margin: auto;
+  border: none;
+  border-radius: 18px;
+  padding: 25px;
+  color: inherit;
+  width: min(400px, 92vw);
+  overflow-wrap: anywhere;
+}
+.okka dialog p {
+  margin: 15px 0;
+  white-space: pre-wrap;
+}
+.okka dialog::backdrop {
+  background: #153e3277;
+}
+.tree-message {
+  text-align: center;
+  padding: 60px;
+}
 .tree-error {
   color: #b42318;
 }
-
-@media (max-width: 600px) {
-  .family-tree-canvas {
-    padding: 25px;
-    min-height: 400px;
+@media (max-width: 540px) {
+  .ok-tools span {
+    width: 45%;
+  }
+  .ok-tools {
+    padding: 10px 3px;
   }
 }
