@@ -1,0 +1,39 @@
+.family-tree-canvas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 40px;
+  width: 100%;
+  min-height: 500px;
+  padding: 50px;
+  background-color: #f4f7f2;
+  background-image: radial-gradient(
+    #d4dfd5 1px,
+    transparent 1px
+  );
+  background-size: 20px 20px;
+  border: 1px solid #dce5dc;
+  border-radius: 18px;
+  overflow: auto;
+}
+
+.tree-message {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 350px;
+  color: #527a63;
+  font-size: 16px;
+}
+
+.tree-error {
+  color: #b42318;
+}
+
+@media (max-width: 600px) {
+  .family-tree-canvas {
+    padding: 25px;
+    min-height: 400px;
+  }
+}
