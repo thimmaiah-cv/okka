@@ -161,10 +161,10 @@ export default function FamilyTree({
               >
                 <button
                   className="ok-person"
-                  // onClick={() => {
-                  //   select(p.id);
-                  //   details.current.showModal();
-                  // }}
+                  onClick={() => {
+                    select(p.id);
+                    details.current.showModal();
+                  }}
                 >
                   <Face
                     key={images[p.avatarId] || p.photoURL}
