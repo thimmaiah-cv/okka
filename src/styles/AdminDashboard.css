@@ -1,0 +1,78 @@
+.admin-dashboard {
+  width: 90%;
+  max-width: 1400px;
+  margin: 40px auto;
+}
+
+.dashboard-heading {
+  margin-bottom: 30px;
+}
+
+.dashboard-heading h1 {
+  font-family: Georgia, serif;
+  font-size: 36px;
+  font-weight: 500;
+  color: #203e32;
+}
+
+.dashboard-heading p {
+  color: #78877e;
+  margin-top: 10px;
+}
+
+.dashboard-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 450px;
+  background: #f4f7f2;
+  border: 1px dashed #abc5b2;
+  border-radius: 18px;
+  text-align: center;
+  padding: 30px;
+  color: #527a63;
+}
+
+.dashboard-empty h2 {
+  margin: 20px 0 12px;
+  color: #203e32;
+  font-weight: 600;
+}
+
+.dashboard-empty p {
+  color: #78877e;
+  margin-bottom: 25px;
+  line-height: 1.6;
+}
+
+.add-member-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 14px 24px;
+  background: #205c43;
+  border: none;
+  color: white;
+  border-radius: 9px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.add-member-btn:hover {
+  background: #153f2e;
+}
+
+.add-member-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.loading-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+  color: #205c43;
+}
