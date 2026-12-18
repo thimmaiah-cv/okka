@@ -1,0 +1,99 @@
+.av-setup {
+  max-width: 780px;
+  margin: 5vh auto;
+  padding: clamp(16px, 4vw, 42px);
+  background: white;
+  border: 1px solid #dae6da;
+  border-radius: 24px;
+  color: #204937;
+  font: 15px system-ui;
+  box-shadow: 0 8px 40px #24423409;
+}
+.av-setup a {
+  color: #286548;
+}
+.av-setup h1 {
+  font: 36px Georgia;
+  margin: 24px 0 8px;
+}
+.av-setup p {
+  color: #516c60;
+  margin: 12px 0 20px;
+}
+.av-setup fieldset,
+.av-pick {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  margin: 20px 0;
+}
+.av-setup legend,
+.av-pick legend {
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+.av-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.av-grid label {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 7px;
+  cursor: pointer;
+  border: 1px solid #dce7de;
+  border-radius: 14px;
+  padding: 12px 3px;
+  font: 13px system-ui;
+  text-align: center;
+  color: #28513f;
+}
+.av-grid input {
+  opacity: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+}
+.av-grid label:hover,
+.av-grid label:focus-within,
+.av-grid label.av-new {
+  outline: 2px solid #287457;
+  background: #eaf6ed;
+}
+.av-grid img,
+.av-grid span {
+  width: 100%;
+  max-width: 86px;
+  aspect-ratio: 1;
+  object-fit: contain;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #eff5ee;
+}
+.av-setup button {
+  border: 0;
+  background: #e8f2e8;
+  color: #23523d;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.av-setup button:last-of-type {
+  background: #205c43;
+  color: white;
+}
+.av-setup button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+@media (max-width: 520px) {
+  .av-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

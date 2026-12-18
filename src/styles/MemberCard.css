@@ -1,3 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@100..900&display=swap');
+
+*{
+    font-family: "Noto Sans Kannada", sans-serif;
+}
+
 .family-member-card {
   width: 220px;
   background: #ffffff;
@@ -25,7 +31,7 @@
   justify-content: center;
   align-items: center;
   overflow: hidden;
-  border: 3px solid #d5e6d9;
+  border: 1px solid #d5e6d9;
 }
 
 .member-avatar img {

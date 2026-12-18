@@ -4,24 +4,21 @@ import { calculateGenerations } from "../utils/treeUtils";
 import { branchLayout } from "../utils/branchLayout";
 import "../styles/FamilyTree.css";
 
-function Face({ person }) {
+import { useAvatars } from "../avatars";
+import { UserRound } from "lucide-react";
+function Face({ src }) {
   const [failed, setFailed] = useState(false);
-  return person.photoURL && !failed ? (
+  return src && !failed ? (
     <img
-      alt=""
+      src={src}
       draggable={false}
+      alt=""
       referrerPolicy="no-referrer"
-      src={person.photoURL}
       onError={() => setFailed(true)}
     />
   ) : (
     <b>
-      {person.fullName
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((word) => word[0])
-        .join("")}
+      <UserRound />
     </b>
   );
 }
@@ -30,6 +27,7 @@ export default function FamilyTree({
   isAdmin = false,
   onAddRelative,
 }) {
+  const { images } = useAvatars();
   const view = useRef(null),
     drag = useRef(null),
     details = useRef(null);
@@ -163,20 +161,23 @@ export default function FamilyTree({
               >
                 <button
                   className="ok-person"
-                  onClick={() => {
-                    select(p.id);
-                    details.current.showModal();
-                  }}
+                  // onClick={() => {
+                  //   select(p.id);
+                  //   details.current.showModal();
+                  // }}
                 >
-                  <Face key={p.photoURL} person={p} />
+                  <Face
+                    key={images[p.avatarId] || p.photoURL}
+                    src={images[p.avatarId] || p.photoURL}
+                  />
                   <span>
                     {p.fullName}
-                    <small>
+                    {/* <small>
                       {p.dateOfBirth?.slice(0, 4)}
                       {p.isAlive === false
                         ? " – " + (p.dateOfDeath?.slice(0, 4) || "Deceased")
                         : ""}
-                    </small>
+                    </small> */}
                   </span>
                 </button>
                 {admin && (

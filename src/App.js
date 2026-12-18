@@ -7,6 +7,7 @@ import Home from "./pages/Home";
 import Login from "./pages/Login";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminDashboard from "./pages/AdminDashboard";
+import AvatarSetup from "./components/AvatarSetup";
 
 function App() {
   return (
@@ -26,6 +27,15 @@ function App() {
         />
 
         <Route path="*" element={<Navigate to="/" replace />} />
+
+        <Route
+          path="/admin/avatars"
+          element={
+            <ProtectedRoute>
+              <AvatarSetup />
+            </ProtectedRoute>
+          }
+        />
       </Routes>
     </div>
   );

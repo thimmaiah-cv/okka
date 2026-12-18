@@ -52,12 +52,6 @@ function MemberCard({ member, actions }) {
         </p>
       )}
 
-      {member.biography && (
-        <p className="member-biography">
-          {member.biography}
-        </p>
-      )}
-
       {actions && (
         <div className="member-card-actions">
           {actions}

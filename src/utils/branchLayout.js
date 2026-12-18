@@ -1,7 +1,7 @@
 // Rows come from Phase 5's calculateGenerations.
 export function branchLayout(rows, admin = false) {
-  const w = 210,
-    h = admin ? 138 : 98,
+  const w = 200,
+    h = admin ? 250 : 150,
     step = h + 112;
   const nodes = [],
     edges = [],

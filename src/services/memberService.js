@@ -16,15 +16,11 @@ function prepareMemberData(memberData) {
   return {
     fullName: memberData.fullName.trim(),
     gender: memberData.gender,
+    avatarId: memberData.avatarId || null,
     dateOfBirth: memberData.dateOfBirth || "",
     isAlive: memberData.isAlive,
 
-    dateOfDeath: memberData.isAlive
-      ? ""
-      : memberData.dateOfDeath || "",
-
-    photoURL: memberData.photoURL?.trim() || "",
-    biography: memberData.biography?.trim() || "",
+    dateOfDeath: memberData.isAlive ? "" : memberData.dateOfDeath || "",
 
     fatherId: null,
     motherId: null,
@@ -45,9 +41,7 @@ export async function addFirstMember(memberData) {
     const rootSnapshot = await transaction.get(rootRef);
 
     if (rootSnapshot.exists()) {
-      throw new Error(
-        "The first family member already exists."
-      );
+      throw new Error("The first family member already exists.");
     }
 
     transaction.set(rootRef, {
@@ -60,10 +54,7 @@ export async function addFirstMember(memberData) {
 }
 
 // Fetch members in real time
-export function subscribeToMembers(
-  onSuccess,
-  onError
-) {
+export function subscribeToMembers(onSuccess, onError) {
   return onSnapshot(
     membersCollection,
 
@@ -79,7 +70,7 @@ export function subscribeToMembers(
     (error) => {
       console.error("Error fetching members:", error);
       onError(error);
-    }
+    },
   );
 }
 
@@ -88,19 +79,14 @@ export async function addRelative(
   selectedMemberId,
   relationship,
   memberData,
-  otherParentId = null
+  otherParentId = null,
 ) {
-  const selectedRef = doc(
-    db,
-    "members",
-    selectedMemberId
-  );
+  const selectedRef = doc(db, "members", selectedMemberId);
 
   const newMemberRef = doc(membersCollection);
 
   await runTransaction(db, async (transaction) => {
-    const selectedSnapshot =
-      await transaction.get(selectedRef);
+    const selectedSnapshot = await transaction.get(selectedRef);
 
     if (!selectedSnapshot.exists()) {
       throw new Error("Selected member does not exist.");
@@ -148,9 +134,7 @@ export async function addRelative(
       case "spouse": {
         newMember.spouseIds = [selectedMember.id];
 
-        selectedUpdates.spouseIds = arrayUnion(
-          newMemberRef.id
-        );
+        selectedUpdates.spouseIds = arrayUnion(newMemberRef.id);
 
         break;
       }
@@ -158,35 +142,26 @@ export async function addRelative(
       // ADD SON OR DAUGHTER
       case "son":
       case "daughter": {
-        newMember.gender =
-          relationship === "son" ? "Male" : "Female";
+        newMember.gender = relationship === "son" ? "Male" : "Female";
 
         if (selectedMember.gender === "Male") {
           newMember.fatherId = selectedMember.id;
         } else if (selectedMember.gender === "Female") {
           newMember.motherId = selectedMember.id;
         } else {
-          throw new Error(
-            "A parent role is required for this member."
-          );
+          throw new Error("A parent role is required for this member.");
         }
 
         if (otherParentId) {
-          const spouseIds =
-            selectedMember.spouseIds || [];
+          const spouseIds = selectedMember.spouseIds || [];
 
           if (!spouseIds.includes(otherParentId)) {
             throw new Error("Invalid second parent.");
           }
 
-          const otherParentRef = doc(
-            db,
-            "members",
-            otherParentId
-          );
+          const otherParentRef = doc(db, "members", otherParentId);
 
-          const otherParentSnapshot =
-            await transaction.get(otherParentRef);
+          const otherParentSnapshot = await transaction.get(otherParentRef);
 
           if (!otherParentSnapshot.exists()) {
             throw new Error("Second parent not found.");
@@ -205,25 +180,15 @@ export async function addRelative(
       // ADD BROTHER OR SISTER
       case "brother":
       case "sister": {
-        if (
-          !selectedMember.fatherId &&
-          !selectedMember.motherId
-        ) {
-          throw new Error(
-            "Add at least one parent before adding a sibling."
-          );
+        if (!selectedMember.fatherId && !selectedMember.motherId) {
+          throw new Error("Add at least one parent before adding a sibling.");
         }
 
-        newMember.gender =
-          relationship === "brother"
-            ? "Male"
-            : "Female";
+        newMember.gender = relationship === "brother" ? "Male" : "Female";
 
-        newMember.fatherId =
-          selectedMember.fatherId || null;
+        newMember.fatherId = selectedMember.fatherId || null;
 
-        newMember.motherId =
-          selectedMember.motherId || null;
+        newMember.motherId = selectedMember.motherId || null;
 
         break;
       }
@@ -234,10 +199,7 @@ export async function addRelative(
 
     transaction.set(newMemberRef, newMember);
 
-    transaction.update(
-      selectedRef,
-      selectedUpdates
-    );
+    transaction.update(selectedRef, selectedUpdates);
   });
 
   return newMemberRef.id;

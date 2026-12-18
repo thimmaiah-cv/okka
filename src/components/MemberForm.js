@@ -1,20 +1,18 @@
 import React, { useState } from "react";
-
-import { X, Save, UserPlus } from "lucide-react";
-
+import { X } from "lucide-react";
+import { slots, useAvatars } from "../avatars";
 import "../styles/MemberForm.css";
+import "../styles/Avatars.css";
 
-const initialFormData = {
-  fullName: "",
-  gender: "",
-  dateOfBirth: "",
-  isAlive: true,
-  dateOfDeath: "",
-  photoURL: "",
-  biography: "",
+const genders = {
+  father: "Male",
+  mother: "Female",
+  son: "Male",
+  daughter: "Female",
+  brother: "Male",
+  sister: "Female",
 };
-
-function MemberForm({
+export default function MemberForm({
   onClose,
   onSave,
   title = "Add First Member",
@@ -22,270 +20,181 @@ function MemberForm({
   selectedMember = null,
   members = [],
 }) {
-  const genderMapping = {
-    father: "Male",
-    mother: "Female",
-    son: "Male",
-    daughter: "Female",
-    brother: "Male",
-    sister: "Female",
-  };
-
-  const fixedGender = genderMapping[relationship] || "";
-
-  const [formData, setFormData] = useState({
-    ...initialFormData,
-    gender: fixedGender,
-  });
-
-  const [otherParentId, setOtherParentId] = useState("");
-
-  const isChildRelationship =
-    relationship === "son" || relationship === "daughter";
-
-  const spouses = members.filter((member) =>
-    selectedMember?.spouseIds?.includes(member.id),
+  const fixed = genders[relationship] || "";
+  const [gender, change] = useState(fixed),
+    [avatarId, pick] = useState(""),
+    [living, alive] = useState(true),
+    [busy, lock] = useState(false),
+    [warning, warn] = useState("");
+  const { loading, images, error } = useAvatars();
+  const choices = slots.filter(
+    (id) =>
+      images[id] &&
+      (!["Male", "Female"].includes(gender) ||
+        id.startsWith(gender.toLowerCase())),
   );
-
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
-  const today = new Date().toISOString().split("T")[0];
-
-  function handleChange(event) {
-    const { name, value, type, checked } = event.target;
-
-    setFormData((previousData) => ({
-      ...previousData,
-      [name]: type === "checkbox" ? checked : value,
-    }));
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-
-    setError("");
-
-    if (!formData.fullName.trim()) {
-      setError("Please enter the member's full name.");
-      return;
-    }
-
-    if (!formData.gender) {
-      setError("Please select a gender.");
-      return;
-    }
-
-    if (
-      !formData.isAlive &&
-      formData.dateOfBirth &&
-      formData.dateOfDeath &&
-      formData.dateOfDeath < formData.dateOfBirth
-    ) {
-      setError("Date of death cannot be before date of birth.");
-      return;
-    }
-
-    if (
-      formData.photoURL.trim() &&
-      !formData.photoURL.trim().startsWith("https://")
-    ) {
-      setError("Please enter a valid HTTPS photo URL.");
-      return;
-    }
-
+  const spouses = members.filter((p) =>
+    selectedMember?.spouseIds?.includes(p.id),
+  );
+  const now = new Date();
+  const today = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+  async function submit(e) {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    const fullName = f.get("name").trim(),
+      dateOfBirth = f.get("birth"),
+      dateOfDeath = f.get("death") || "";
+    if (!fullName) return warn("Enter a name.");
+    if (dateOfDeath && dateOfBirth > dateOfDeath)
+      return warn("Check the birth and death dates.");
+    if (!choices.includes(avatarId))
+      return warn("Choose an avatar before saving.");
+    lock(true);
+    warn("");
     try {
-      setSaving(true);
-
-      await onSave(formData, otherParentId || null);
-
-      onClose();
-    } catch (error) {
-      console.error("Error saving member:", error);
-
-      setError(
-        error.code === "permission-denied"
-          ? "You do not have permission to save members."
-          : error.code
-            ? "Unable to save member. Please try again."
-            : error.message,
+      await onSave(
+        {
+          fullName,
+          gender,
+          dateOfBirth,
+          dateOfDeath,
+          isAlive: living,
+          photoURL: "",
+          avatarId,
+        },
+        f.get("parent") || null,
       );
+      onClose();
+    } catch (e) {
+      warn(e.message || "Unable to save member.");
     } finally {
-      setSaving(false);
+      lock(false);
     }
   }
-
   return (
     <div className="member-overlay">
       <div
         className="member-modal"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="member-form-title"
+        aria-label={title}
       >
         <div className="member-form-header">
-          <h2 id="member-form-title">
-            <UserPlus size={24} />
-            {title}
-          </h2>
-
+          <h2>{title}</h2>
           <button
-            type="button"
             className="member-close-btn"
+            aria-label="Close"
+            disabled={busy}
             onClick={onClose}
-            disabled={saving}
-            aria-label="Close form"
           >
-            <X size={22} />
+            <X />
           </button>
         </div>
-
-        <form onSubmit={handleSubmit}>
-          {error && (
-            <div className="member-error" role="alert">
-              {error}
-            </div>
-          )}
-
-          <div className="member-field">
-            <label htmlFor="fullName">Full Name *</label>
-
-            <input
-              id="fullName"
-              type="text"
-              name="fullName"
-              placeholder="Enter full name"
-              value={formData.fullName}
-              onChange={handleChange}
-              maxLength={100}
-              autoFocus
-              required
-            />
-          </div>
-
+        <form onSubmit={submit}>
+          <label className="member-field">
+            Full name
+            <input name="name" required maxLength={100} />
+          </label>
           <div className="member-row">
-            <div className="member-field">
-              <label htmlFor="gender">Gender *</label>
-
+            <label className="member-field">
+              Gender
               <select
-                id="gender"
-                name="gender"
-                value={formData.gender}
-                onChange={handleChange}
-                disabled={Boolean(fixedGender)}
                 required
+                disabled={!!fixed}
+                value={gender}
+                onChange={(e) => {
+                  change(e.target.value);
+                  pick("");
+                  warn("");
+                }}
               >
-                <option value="">Select gender</option>
-
-                <option value="Male">Male</option>
-
-                <option value="Female">Female</option>
+                <option value="">Choose…</option>
+                {["Male", "Female"].map((g) => (
+                  <option key={g}>{g}</option>
+                ))}
               </select>
-            </div>
-
-            <div className="member-field">
-              <label htmlFor="dateOfBirth">Date of Birth</label>
-
-              <input
-                id="dateOfBirth"
-                type="date"
-                name="dateOfBirth"
-                value={formData.dateOfBirth}
-                onChange={handleChange}
-                max={today}
-              />
-            </div>
+            </label>
+            <label className="member-field">
+              Date of birth
+              <input type="date" name="birth" max={today} />
+            </label>
           </div>
-
-          {isChildRelationship && spouses.length > 0 && (
-            <div className="member-field">
-              <label htmlFor="otherParent">Other Parent</label>
-
-              <select
-                id="otherParent"
-                value={otherParentId}
-                onChange={(event) => setOtherParentId(event.target.value)}
-              >
-                <option value="">Unknown / Not specified</option>
-
-                {spouses.map((spouse) => (
-                  <option key={spouse.id} value={spouse.id}>
-                    {spouse.fullName}
+          {gender && (
+            <fieldset className="av-pick">
+              <legend>Choose an avatar</legend>
+              {loading
+                ? "Loading…"
+                : error ||
+                  (!choices.length ? (
+                    "No avatars available yet. Upload them in Avatar library."
+                  ) : (
+                    <div className="av-grid">
+                      {choices.map((id) => (
+                        <label
+                          key={id}
+                          className={avatarId === id ? "av-new" : ""}
+                        >
+                          <input
+                            type="radio"
+                            name="avatar"
+                            value={id}
+                            checked={avatarId === id}
+                            onChange={() => pick(id)}
+                          />
+                          <img src={images[id]} alt={id} />
+                          {/* {avatarId === id ? "✓ Selected" : '\u00A0'} */}
+                          {avatarId === id ? "✓ Selected" : id.slice(-1)}
+                        </label>
+                      ))}
+                    </div>
+                  ))}
+            </fieldset>
+          )}
+          {["son", "daughter"].includes(relationship) && spouses.length > 0 && (
+            <label className="member-field">
+              Other parent
+              <select name="parent">
+                <option value="">Not specified</option>
+                {spouses.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.fullName}
                   </option>
                 ))}
               </select>
-            </div>
+            </label>
           )}
-
-          <div className="member-checkbox">
+          <label className="member-checkbox">
             <input
-              id="isAlive"
               type="checkbox"
-              name="isAlive"
-              checked={formData.isAlive}
-              onChange={handleChange}
+              checked={living}
+              onChange={(e) => alive(e.target.checked)}
             />
-
-            <label htmlFor="isAlive">Currently living</label>
-          </div>
-
-          {!formData.isAlive && (
-            <div className="member-field">
-              <label htmlFor="dateOfDeath">Date of Death</label>
-
-              <input
-                id="dateOfDeath"
-                type="date"
-                name="dateOfDeath"
-                value={formData.dateOfDeath}
-                onChange={handleChange}
-                min={formData.dateOfBirth || undefined}
-                max={today}
-              />
-            </div>
+            Currently living
+          </label>
+          {!living && (
+            <label className="member-field">
+              Date of death
+              <input type="date" max={today} name="death" />
+            </label>
           )}
-
-          <div className="member-field">
-            <label htmlFor="photoURL">Profile Photo URL</label>
-
-            <input
-              id="photoURL"
-              type="url"
-              name="photoURL"
-              placeholder="https://example.com/photo.jpg"
-              value={formData.photoURL}
-              onChange={handleChange}
-            />
-          </div>
-
-          <div className="member-field">
-            <label htmlFor="biography">Biography</label>
-
-            <textarea
-              id="biography"
-              name="biography"
-              placeholder="Write a few words about this person..."
-              value={formData.biography}
-              onChange={handleChange}
-              rows={4}
-              maxLength={1000}
-            />
-          </div>
-
+          {warning && (
+            <p className="member-error" role="alert">
+              {warning}
+            </p>
+          )}
           <div className="member-form-actions">
             <button
               type="button"
+              disabled={busy}
               className="member-cancel-btn"
               onClick={onClose}
-              disabled={saving}
             >
               Cancel
             </button>
-
-            <button type="submit" className="member-save-btn" disabled={saving}>
-              <Save size={18} />
-
-              {saving ? "Saving..." : "Save Member"}
+            <button disabled={busy} className="member-save-btn">
+              {busy ? "Saving…" : "Save Member"}
             </button>
           </div>
         </form>
@@ -293,5 +202,3 @@ function MemberForm({
     </div>
   );
 }
-
-export default MemberForm;
